@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import SeriesNav from '@/components/SeriesNav.astro';
+import { getPublishedPosts, getSeriesNav, type Post } from '@/lib/posts';
+import BlogPost from '../../layouts/BlogPost.astro';
+
+export async function getStaticPaths() {
+	const posts = await getPublishedPosts();
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: post,
+	}));
+}
+type Props = Post;
+
+const post = Astro.props;
+const { Content } = await render(post);
+const seriesNav = await getSeriesNav(post);
+---
+
+<BlogPost {...post.data}>
+	<Content />
+	{seriesNav && <SeriesNav nav={seriesNav} />}
+</BlogPost>
